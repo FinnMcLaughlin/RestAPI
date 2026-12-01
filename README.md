@@ -37,3 +37,5 @@ RestAPI/
 ├── README.md
 └── requirements.txt
 ```
+## Current Database Structure
+<img width="872" height="700" alt="Screenshot from 2026-12-01 14-03-12" src="https://github.com/user-attachments/assets/b51074df-173c-469f-a842-4f1a8f9721f9" />
