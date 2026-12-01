@@ -1,0 +1,6 @@
+fastapi
+pydantic
+pydantic-core
+sqlalchemy
+uvicorn
+psycopg[binary]
