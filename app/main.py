@@ -1,10 +1,10 @@
 # Main.py
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import select, update, true
 from sqlalchemy.orm import selectinload
 from app.database import SessionLocal
-from app.schemas import UserResponse, UserCreate, TasksResponse
-from app.models import Users, Tasks
+from app.schemas import UserResponse, UserCreate, ProjectResponse, TasksResponse
+from app.models import Users, Projects, Tasks
 
 app = FastAPI()
 
@@ -15,24 +15,16 @@ def home():
 
 
 @app.get("/users", response_model=list[UserResponse])
-def get_users() -> list[UserResponse]:
+def get_users(name: str | None = None, role: str | None = None) -> list[UserResponse]:
     with SessionLocal() as session:
         result = session.scalars(
-            select(Users)
+            select(Users).where(
+                Users.name.ilike(name) if name is not None else true(),
+                Users.role.ilike(role) if role is not None else true()
+            )
         )
 
-        users = result.all()
-
-    return users
-
-@app.get("/users/{user_name}", response_model=UserResponse)
-def get_user(user_name: str) -> UserResponse:
-    with SessionLocal() as session:
-        result = session.scalars(
-            select(Users).where(Users.name == user_name.capitalize())
-        )
-
-        user = result.one_or_none()
+        user = result.all()
 
     return user
 
@@ -54,6 +46,18 @@ def create_user(user: UserCreate):
             "role": new_user.role
         }
 
+@app.get("/projects", response_model=list[ProjectResponse])
+def get_projects() -> list[ProjectResponse]:
+    with SessionLocal() as session:
+        result = session.scalars(
+            select(Projects)
+        )
+
+        projects = result.all()
+
+    return projects
+
+
 @app.get("/tasks", response_model=list[TasksResponse])
 def get_tasks() -> list[TasksResponse]:
     with SessionLocal() as session:
@@ -62,6 +66,25 @@ def get_tasks() -> list[TasksResponse]:
                 selectinload(Tasks.project),
                 selectinload(Tasks.status_value),
                 selectinload(Tasks.priority_value)
+            )
+        )
+
+        tasks = result.all()
+
+    return tasks
+
+@app.get("/tasks/project/{project_name}", response_model=list[TasksResponse])
+def get_task(project_name: str) -> list[TasksResponse]:
+    with SessionLocal() as session:
+        result = session.scalars(
+            select(Tasks).options(
+                selectinload(Tasks.project),
+                selectinload(Tasks.status_value),
+                selectinload(Tasks.priority_value)
+            ).where(
+                Tasks.project.has(
+                    Projects.name.ilike(project_name)
+                )
             )
         )
 
