@@ -3,24 +3,6 @@ from app.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, Text, Date, ForeignKey
 
-# Status #
-class Status(Base):
-    __tablename__ = "status"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    status: Mapped[str] = mapped_column(String(255))
-
-    tasks: Mapped[list["Tasks"]] = relationship(back_populates="status_value")
-
-# Priority #
-class Priority(Base):
-    __tablename__ = "priority"
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    priority: Mapped[str] = mapped_column(String(255))
-
-    tasks: Mapped[list["Tasks"]] = relationship(back_populates="priority_value")
-
 # User #
 class Users(Base):
     __tablename__ = "users"
@@ -59,8 +41,26 @@ class Tasks(Base):
     created_at: Mapped[date] = mapped_column(Date)
     due_date: Mapped[date] = mapped_column(Date)
 
-    status: Mapped[int | None] = mapped_column(ForeignKey("status.id"), nullable=True)
-    status_value: Mapped["Status"] = relationship(back_populates="tasks")
+    status_id: Mapped[int | None] = mapped_column(ForeignKey("status.id"), nullable=True)
+    status_value: Mapped["Status | None"] = relationship(back_populates="tasks")
 
-    priority: Mapped[int | None] = mapped_column(ForeignKey("priority.id"), nullable=True)
-    priority_value: Mapped["Priority"] = relationship(back_populates="tasks")
+    priority_id: Mapped[int | None] = mapped_column(ForeignKey("priority.id"), nullable=True)
+    priority_value: Mapped["Priority | None"] = relationship(back_populates="tasks")
+
+# Status #
+class Status(Base):
+    __tablename__ = "status"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    status: Mapped[str] = mapped_column(String(255))
+
+    tasks: Mapped[list["Tasks"]] = relationship(back_populates="status_value")
+
+# Priority #
+class Priority(Base):
+    __tablename__ = "priority"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    priority: Mapped[str] = mapped_column(String(255))
+
+    tasks: Mapped[list["Tasks"]] = relationship(back_populates="priority_value")

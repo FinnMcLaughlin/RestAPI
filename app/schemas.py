@@ -1,31 +1,13 @@
 from datetime import date
 from pydantic import BaseModel, AliasPath, Field, ConfigDict
 
-
-# Status Schemas #
-class StatusResponse(BaseModel):
-    status: str
-
-class StatusCreate(BaseModel):
-    status: str
-
-class StatusUpdate(BaseModel):
-    status: str
-
-# Priority Schemas #
-class PriorityResponse(BaseModel):
-    priority: str
-
-class PriorityCreate(BaseModel):
-    priority: str
-
-class PriorityUpdate(BaseModel):
-    priority: str
-
 # User Schemas #
 class UserResponse(BaseModel):
+    id: int
     name: str
     role: str
+
+    model_config = ConfigDict(from_attributes=True)
 
 class UserCreate(BaseModel):
     name: str
@@ -37,9 +19,12 @@ class UserUpdate(BaseModel):
 
 # Project Schemas #
 class ProjectResponse(BaseModel):
+    id: int
     name: str
     description: str
     start_date: date | None
+
+    model_config = ConfigDict(from_attributes=True)
 
 class ProjectUpdate(BaseModel):
     name: str | None = None
@@ -48,6 +33,7 @@ class ProjectUpdate(BaseModel):
 
 # Task Schemas #
 class TasksResponse(BaseModel):
+    id: int
     name: str
     description: str
     project: str = Field(
@@ -69,4 +55,30 @@ class TasksUpdate(BaseModel):
     description: str | None = None
     project_id: int | None = None
     status_id: int | None = None
-    priority: int | None = None
+    priority_id: int | None = None
+
+# Status Schemas #
+class StatusResponse(BaseModel):
+    id: int
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+class StatusCreate(BaseModel):
+    status: str
+
+class StatusUpdate(BaseModel):
+    status: str
+
+# Priority Schemas #
+class PriorityResponse(BaseModel):
+    id: int
+    priority: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+class PriorityCreate(BaseModel):
+    priority: str
+
+class PriorityUpdate(BaseModel):
+    priority: str
