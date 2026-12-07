@@ -3,8 +3,9 @@ from fastapi import FastAPI
 from sqlalchemy import select, update, true
 from sqlalchemy.orm import selectinload
 from app.database import SessionLocal
-from app.schemas import UserResponse, UserCreate, ProjectResponse, TasksResponse
-from app.models import Users, Projects, Tasks
+from app.schemas import UserResponse, UserCreate, ProjectResponse, ProjectUpdate, TasksResponse, TasksUpdate, \
+    PriorityResponse, StatusResponse
+from app.models import Users, Projects, Tasks, Priority, Status
 
 app = FastAPI()
 
@@ -14,6 +15,7 @@ def home():
     return {"message": "Hello Lola !"}
 
 
+# User Endpoints
 @app.get("/users", response_model=list[UserResponse])
 def get_users(name: str | None = None, role: str | None = None) -> list[UserResponse]:
     with SessionLocal() as session:
@@ -46,6 +48,7 @@ def create_user(user: UserCreate):
             "role": new_user.role
         }
 
+# Project Endpoints
 @app.get("/projects", response_model=list[ProjectResponse])
 def get_projects() -> list[ProjectResponse]:
     with SessionLocal() as session:
@@ -57,7 +60,20 @@ def get_projects() -> list[ProjectResponse]:
 
     return projects
 
+@app.patch("/projects/{project_id}", response_model=ProjectResponse)
+def update_project(project_id: int, project_data: ProjectUpdate):
+    with SessionLocal.begin() as session:
+        project = session.get(Projects, project_id)
 
+        for key, value in project_data.model_dump(exclude_unset=True).items():
+            setattr(project, key, value)
+
+        session.flush()
+        session.refresh(project)
+
+        return ProjectResponse.model_validate(project)
+
+# Task Endpoints
 @app.get("/tasks", response_model=list[TasksResponse])
 def get_tasks() -> list[TasksResponse]:
     with SessionLocal() as session:
@@ -91,3 +107,40 @@ def get_task(project_name: str) -> list[TasksResponse]:
         tasks = result.all()
 
     return tasks
+
+@app.patch("/tasks/{task_id}", response_model=TasksResponse)
+def update_task(task_id: int, task_data: TasksUpdate):
+    with SessionLocal.begin() as session:
+        task = session.get(Tasks, task_id)
+
+        for key, value in task_data.model_dump(exclude_unset=True).items():
+            setattr(task, key, value)
+
+        session.flush()
+        session.refresh(task)
+
+        return TasksResponse.model_validate(task)
+
+# Priority Endpoints
+@app.get("/priority", response_model=list[PriorityResponse])
+def get_priortiy() -> list[PriorityResponse]:
+    with SessionLocal() as session:
+        result = session.scalars(
+            select(Priority)
+        )
+
+        priorities = result.all()
+
+    return priorities
+
+# Status Endpoints
+@app.get("/status", response_model=list[StatusResponse])
+def get_status() -> list[StatusResponse]:
+    with SessionLocal() as session:
+        result = session.scalars(
+            select(Status)
+        )
+
+        statuses = result.all()
+
+    return statuses
