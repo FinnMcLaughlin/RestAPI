@@ -6,8 +6,20 @@ from pydantic import BaseModel, AliasPath, Field, ConfigDict
 class StatusResponse(BaseModel):
     status: str
 
+class StatusCreate(BaseModel):
+    status: str
+
+class StatusUpdate(BaseModel):
+    status: str
+
 # Priority Schemas #
 class PriorityResponse(BaseModel):
+    priority: str
+
+class PriorityCreate(BaseModel):
+    priority: str
+
+class PriorityUpdate(BaseModel):
     priority: str
 
 # User Schemas #
@@ -19,11 +31,20 @@ class UserCreate(BaseModel):
     name: str
     role: str
 
+class UserUpdate(BaseModel):
+    name: str | None = None
+    role: str | None = None
+
 # Project Schemas #
 class ProjectResponse(BaseModel):
     name: str
     description: str
-    start_date: date
+    start_date: date | None
+
+class ProjectUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    start_date: date | None = None
 
 # Task Schemas #
 class TasksResponse(BaseModel):
@@ -42,3 +63,10 @@ class TasksResponse(BaseModel):
     )
 
     model_config = ConfigDict(from_attributes=True)
+
+class TasksUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+    project_id: int | None = None
+    status_id: int | None = None
+    priority: int | None = None
